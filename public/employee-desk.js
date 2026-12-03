@@ -16,7 +16,7 @@ const roster=[
 ];
 let session=null,state=null,view="home",register=false,busy=false,chosen=null,schedules=[],workspaces=[];
 function el(tag,props={},...children){const n=document.createElement(tag);for(const [k,v] of Object.entries(props)){if(k==="class")n.className=v;else if(k==="text")n.textContent=v;else if(k.startsWith("on"))n.addEventListener(k.slice(2),v);else if(v!==null&&v!==false)n.setAttribute(k,v===true?"":String(v));}n.append(...children.filter(x=>x!=null).map(x=>typeof x==="string"?document.createTextNode(x):x));return n;}
-const btn=(t,fn,cls="")=>el("button",{class:cls,onclick:fn},t);
+const btn=(t,fn,cls="")=>el("button",{type:"button",class:cls,onclick:fn},t);
 function notify(t=""){$("notice").textContent=t;}
 async function api(path,method="GET",body){const headers={"X-Workforce-Request":"workspace"};if(method!=="GET"){headers["Content-Type"]="application/json";if(session?.csrf)headers["X-CSRF-Token"]=session.csrf;}const r=await fetch(path,{method,headers,credentials:"same-origin",...(method!=="GET"?{body:JSON.stringify(body??{})}:{})});const j=await r.json();if(!r.ok)throw Error(typeof j.detail==="string"?j.detail:typeof j.error==="string"?j.error:"Request rejected ("+r.status+")");return j;}
 async function action(fn){if(busy)return;busy=true;notify();try{await fn();}catch(e){notify(e.message.replaceAll("_"," "));}finally{busy=false;}}
