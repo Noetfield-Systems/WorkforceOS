@@ -66,12 +66,6 @@ def install(app, authenticate, write, create_ticket, ticket_input, ticket_detail
         # Automatic recent knowledge references. Native ticket API scopes and persists each reference.
         with database() as db:
             refs=db.execute("SELECT id FROM knowledge_documents WHERE workspace_id=%s ORDER BY updated_at DESC,id LIMIT 4",(tenant,)).fetchall() if body.use_brain else []
-            prior=db.execute("SELECT id,agent_id FROM tickets WHERE workspace_id=%s AND request_id=%s",
-                             (tenant,body.request_id)).fetchone()
-        if prior:
-            # Reuse native idempotent result; do not recalculate mutable conversation context.
-            if prior["agent_id"]!=body.agent_id:raise HTTPException(409,"REQUEST_ID_REUSED")
-            return {"id":prior["id"],"state":"ALREADY_ACCEPTED"}
         return await create_ticket(ticket_input(agent_id=body.agent_id,title=body.message.strip()[:140],
             instructions=body.message+context,request_id=body.request_id,run_now=True,
             knowledge_ids=[x["id"] for x in refs]),account)
