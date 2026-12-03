@@ -262,6 +262,11 @@ def marketplace_pages():
         headers={"Cache-Control":"no-cache"})
 
 
+@app.get("/employee-desk")
+@app.get("/employee-desk/")
+def employee_desk():
+    return FileResponse(PUBLIC/"employee-desk.html",media_type="text/html",headers={"Cache-Control":"no-cache"})
+
 @app.get("/app")
 def website():
     return FileResponse(PUBLIC/"index.html",media_type="text/html",
