@@ -30,7 +30,7 @@ from .blueprints import available as available_blueprints, plan as blueprint_pla
 from . import fabric_gateway as fabric
 from . import billing
 from . import employee_schedules
-from . import employee_desk
+from . import employee_desk as employee_desk_api
 from . import rewards
 from . import genesis
 from . import genesis_arcade
@@ -1104,4 +1104,4 @@ async def _scheduled_employee_ticket(row):
 
 employee_schedules.install(app,_authentication,_write)
 
-employee_desk.install(app,_authentication,_write,create_ticket,TicketInput,ticket_detail,_get_agent)
+employee_desk_api.install(app,_authentication,_write,create_ticket,TicketInput,ticket_detail,_get_agent)
