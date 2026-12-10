@@ -9,7 +9,7 @@ import os
 import re
 import httpx
 
-FABRIC_ORIGIN="https://noetfield-agent-fabric-staging-staging.up.railway.app"
+FABRIC_ORIGIN="https://agent-fabric.noetfield.com"
 TENANT=re.compile(r"^wos_[0-9a-f]{24}$")
 AGENT=re.compile(r"^ag_[0-9a-f]{16,32}$")
 TASK=re.compile(r"^task_[0-9a-f]{16,32}$")
