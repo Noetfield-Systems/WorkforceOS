@@ -1,0 +1,6 @@
+# P0 — قانون زیرساخت / Infrastructure Law (Founder decision 2026-12-27)
+
+**فارسی:** Cloudflare زیرساخت اصلی و مسیر پیش‌فرض همه کارهاست. هیچ ایجنتی (ChatGPT، Claude، Muse، ایجنت داخلی یا API) حق ندارد روی Railway یا Neon چیزی بسازد، دیپلوی کند یا Auto-deploy فعال کند، مگر با توجیه دقیق و قوی و اثبات اینکه هیچ جایگزینی روی Cloudflare نیست و تأیید صریح فاندر. Railway legacy و فریز است؛ همه تریگرهای Auto-deploy آن در 2026-12-27 با تصمیم فاندر بسته شدند. سیستم‌عامل و همه سرویس‌ها باید روی Cloudflare مهاجرت کنند. اگر مسیر Cloudflare را پیدا نمی‌کنی، اول Atlas و این یادداشت را بخوان، بعد بپرس؛ مسیر Railway را دوباره باز نکن.
+
+**English:** Cloudflare is the primary infrastructure and default path for all work. No agent (ChatGPT, Claude, Muse, internal agents, or API) may build, deploy, or enable auto-deploy on Railway or Neon unless there is a strong, precise justification, proof that no Cloudflare alternative exists, and explicit Founder approval. Railway is legacy and frozen; all its auto-deploy triggers were disabled on 2026-12-27 by Founder decision. The OS and all services migrate to Cloudflare. If you cannot find the Cloudflare path, read the Atlas and this note first, then ask — do not reopen the Railway path.
+
