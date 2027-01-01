@@ -5,6 +5,8 @@ Only the existing Agent Fabric worker executes models. Runtime responses are
 tenant-scoped by a separate secret at the Fabric source itself.
 """
 from __future__ import annotations
+import asyncio
+from contextlib import suppress
 import hashlib
 import hmac
 import mimetypes
@@ -27,6 +29,8 @@ from .storage import (database, initialize, uid, hashed_password, password_match
 from .blueprints import available as available_blueprints, plan as blueprint_plan
 from . import fabric_gateway as fabric
 from . import billing
+from . import employee_schedules
+from . import employee_desk as employee_desk_api
 from . import rewards
 from . import genesis
 from . import genesis_arcade
@@ -69,6 +73,7 @@ RUNTIME_BOOT_PROBE={"state":"NOT_CONFIGURED"}
 @asynccontextmanager
 async def lifetime(application):
     initialize()
+    employee_schedules.initialize()
     initialize_opportunities()
     initialize_collaboration()
     initialize_people()
@@ -91,7 +96,13 @@ async def lifetime(application):
     print("WORKFORCE_FABRIC_GATEWAY_BOOT="+
           str({"state":RUNTIME_BOOT_PROBE["state"],
                "provider_configured":RUNTIME_BOOT_PROBE.get("provider_configured",False)}),flush=True)
-    yield
+    scheduler=asyncio.create_task(employee_schedules.loop(_scheduled_employee_ticket))
+    try:
+        yield
+    finally:
+        scheduler.cancel()
+        with suppress(asyncio.CancelledError):
+            await scheduler
 
 app=FastAPI(title="WorkforceOS Agent Studio", version=APP_VERSION,
             docs_url=None,redoc_url=None,openapi_url=None,lifespan=lifetime)
@@ -261,6 +272,11 @@ def marketplace_pages():
     return FileResponse(PUBLIC/"marketplace.html",media_type="text/html",
         headers={"Cache-Control":"no-cache"})
 
+
+@app.get("/employee-desk")
+@app.get("/employee-desk/")
+def employee_desk():
+    return FileResponse(PUBLIC/"employee-desk.html",media_type="text/html",headers={"Cache-Control":"no-cache"})
 
 @app.get("/app")
 def website():
@@ -1079,3 +1095,13 @@ def opportunity_os_website():
 install_agent_dna(app, database=database, uid=uid, event=event,
     authentication=_authentication, write=_write, sync_agent=_sync_agent,
     limits=_limits, create_ticket=create_ticket, ticket_detail=ticket_detail, ticket_input=TicketInput)
+
+
+async def _scheduled_employee_ticket(row):
+    return await create_ticket(TicketInput(agent_id=row["agent_id"],title=row["title"],
+        instructions=row["instructions"],request_id=row["run_id"],run_now=True),
+        account={"workspace_id":row["workspace_id"]})
+
+employee_schedules.install(app,_authentication,_write)
+
+employee_desk_api.install(app,_authentication,_write,create_ticket,TicketInput,ticket_detail,_get_agent)

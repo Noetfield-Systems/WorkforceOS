@@ -55,9 +55,16 @@ class GenesisArcadeTests(unittest.TestCase):
         a,csrf=self.signup()
         self.assertEqual(a.get("/api/genesis/sandbox").json()["started"],False)
         self.assertEqual(a.post("/api/genesis/sandbox/start",headers=headers(csrf),json={}).status_code,409)
-        self.assertEqual(a.post("/api/genesis/play/answer",headers=headers(csrf),
-           json={"challenge_id":datetime.now(timezone.utc).date().isoformat(),"choice_id":"0"}).status_code,200 if
-           str(datetime.now(timezone.utc).date().toordinal()%len(CHALLENGES))!="0" else 409)
+        from app.genesis_arcade import _challenge
+        challenge, correct, _ = _challenge()
+        blocked = a.post("/api/genesis/play/answer",headers=headers(csrf),
+            json={"challenge_id":challenge["id"],"choice_id":str(correct)})
+        self.assertEqual(blocked.status_code,409,blocked.text)
+        self.assertEqual(blocked.json()["detail"],"JOIN_GENESIS_FIRST")
+        wrong = a.post("/api/genesis/play/answer",headers=headers(csrf),
+            json={"challenge_id":challenge["id"],"choice_id":str((correct+1)%4)})
+        self.assertEqual(wrong.status_code,200,wrong.text)
+        self.assertFalse(wrong.json()["awarded"])
 
     def test_daily_game_once_and_independent_member_records(self):
         a,csrf=self.signup()

@@ -11,6 +11,9 @@ on:
       - "app/support.py"
       - "app/main.py"
       - "tests/premium-browser.cjs"
+      - "tests/employee-desk-browser.cjs"
+      - "public/employee-desk*"
+      - "app/employee_*.py"
       - ".github/workflows/premium-marketplace-browser.yml"
   push:
     branches: ["main"]
@@ -24,6 +27,9 @@ on:
       - "app/support.py"
       - "app/main.py"
       - "tests/premium-browser.cjs"
+      - "tests/employee-desk-browser.cjs"
+      - "public/employee-desk*"
+      - "app/employee_*.py"
 jobs:
   browser-acceptance:
     runs-on: ubuntu-24.04
@@ -65,7 +71,9 @@ jobs:
           done
           curl -fsS http://127.0.0.1:8088/api/agent-dna/catalog > /tmp/agent-catalog.json
       - name: Render and validate all public pages at desktop and mobile
-        run: node tests/premium-browser.cjs
+        run: |
+          node tests/employee-desk-browser.cjs
+          node tests/premium-browser.cjs
       - name: Upload real browser screenshots
         if: always()
         uses: actions/upload-artifact@v4

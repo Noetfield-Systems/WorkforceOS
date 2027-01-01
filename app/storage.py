@@ -43,6 +43,7 @@ def initialize():
             name text NOT NULL, mission text NOT NULL DEFAULT '',
             created_at timestamptz NOT NULL DEFAULT now()
         )""")
+        db.execute("ALTER TABLE sessions ADD COLUMN IF NOT EXISTS active_workspace_id text")
         db.execute("""CREATE TABLE IF NOT EXISTS teams (
             id text PRIMARY KEY, workspace_id text NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
             name text NOT NULL, mission text NOT NULL, template text NOT NULL,
@@ -185,7 +186,7 @@ def account_for_session(db, raw):
                          JOIN accounts a ON a.id=s.account_id
                          JOIN workspaces w ON w.account_id=a.id
                          WHERE s.token_hash=%s AND s.expires_at>now()
-                         ORDER BY w.created_at LIMIT 1""", (digest,)).fetchone()
+                         ORDER BY (w.id IS NOT DISTINCT FROM s.active_workspace_id) DESC,w.created_at,w.id LIMIT 1""", (digest,)).fetchone()
 
 
 def auth_rate_limit(db, bucket, threshold=8):
